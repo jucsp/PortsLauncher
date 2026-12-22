@@ -70,10 +70,17 @@ function baseUrl(): string {
   }
 }
 
-/** Rutas candidatas, de la canónica a la "copia en public/". */
+/**
+ * Índice publicado por `tools/sync_catalog.sh` en la rama `catalog`.
+ * Se descarga en cada arranque; las rutas locales quedan como fallback offline.
+ */
+export const REMOTE_CATALOG_URL =
+  'https://raw.githubusercontent.com/jucsp/PortsLauncher/catalog/ports.index.json';
+
+/** Rutas candidatas: remota primero, luego las copias locales empaquetadas. */
 function candidateUrls(): string[] {
   const base = baseUrl().endsWith('/') ? baseUrl() : `${baseUrl()}/`;
-  const urls: string[] = [];
+  const urls: string[] = [REMOTE_CATALOG_URL];
   const add = (path: string): void => {
     if (!urls.includes(path)) urls.push(path);
   };
@@ -193,7 +200,9 @@ export class CatalogService {
 
     for (const url of urls) {
       try {
-        const response = await fetch(url, { cache: explicitUrl ? 'no-cache' : 'default' });
+        const response = await fetch(url, {
+          cache: explicitUrl || url === REMOTE_CATALOG_URL ? 'no-cache' : 'default',
+        });
         if (!response.ok) {
           errors.push(`${url} → HTTP ${response.status}`);
           continue;

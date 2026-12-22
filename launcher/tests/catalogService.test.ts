@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   CatalogService,
+  REMOTE_CATALOG_URL,
   catalogService,
   devTagOf,
   fold,
@@ -281,6 +282,20 @@ describe('catalogService · carga del catálogo', () => {
     expect(svc.lastError).toBeNull();
     expect(svc.getLoadedUrl()).toBe('/data/ports.index.json');
     expect(svc.isLoaded()).toBe(true);
+  });
+
+  it('prefiere el índice remoto y cae al empaquetado si la descarga falla', async () => {
+    const mock = vi.fn(async (url: string) => {
+      if (url === REMOTE_CATALOG_URL) return { ok: false, status: 503, json: async () => null };
+      return { ok: true, status: 200, json: async () => makeIndex(samplePorts()) };
+    });
+    vi.stubGlobal('fetch', mock);
+
+    const index = await svc.loadCatalog();
+
+    expect(index.ports).toHaveLength(9);
+    expect(svc.getLoadedUrl()).toBe('/data/ports.index.json');
+    expect(mock.mock.calls[0][0]).toBe(REMOTE_CATALOG_URL);
   });
 
   it('loadCatalog descarta fichas sin pid o sin name', async () => {

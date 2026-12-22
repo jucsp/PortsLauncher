@@ -214,7 +214,8 @@ un binario ligero y no arrastrar 300 KB de runtime para pintar tarjetas.
 **Arquitectura desacoplada en 3 anillos**
 
 1. **Servicios** (`src/services/`) — toda la lógica, cero DOM.
-   - `catalogService.ts` — carga del índice con 5 rutas candidatas y **degradación segura** (si
+   - `catalogService.ts` — descarga el índice publicado en la rama `catalog` de GitHub y, si
+     falla (offline), cae a las copias locales empaquetadas; **degradación segura** (si
      todas fallan, la UI arranca con catálogo vacío y un mensaje accionable en vez de una
      pantalla en blanco), índices auxiliares `byPid` y blob de búsqueda sin diacríticos,
      `search()` con filtros y 5 modos de orden, `getDevTagInfo()` que produce
